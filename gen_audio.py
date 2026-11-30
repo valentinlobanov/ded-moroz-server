@@ -1,11 +1,10 @@
-# gen_audio.py  →  pip install edge-tts
-import asyncio, json, pathlib, edge_tts
+# gen_audio.py — Silero TTS v5.5 + генерация манифеста
+import json, pathlib, re, wave, torch
 
-VOICE, PITCH, RATE = "ru-RU-DmitryNeural", "-25Hz", "-12%"
 VERSION = 1
 OUT = pathlib.Path("public/audio")
 
-NAMES = {"Давид": "david"}
+NAMES = {"david": "Давид"}
 COLORS = {
     "red": "красный",
     "orange": "оранжевый",
@@ -31,17 +30,13 @@ for nid, name in NAMES.items():
 
 gifts, matching_c, matching_i = {}, {}, {}
 for cid, c in COLORS.items():
-    matching_c[cid] = [
-        c,
-        c[:-1] + "его",
-        c[:-1] + "ий",
-    ]  # синий/синего — грубая форма, ASR склоняет
+    matching_c[cid] = [c, c[:-1] + "его", c[:-1] + "ий"]
     for iid, i in ITEMS.items():
         key = f"{cid}_{iid}"
         matching_i.setdefault(iid, [i, i + "чик"])
         gifts[key] = {
-            "check": f"gifts/check_{key}.mp3",
-            "final": f"gifts/final_{key}.mp3",
+            "check": f"gifts/check_{key}.wav",
+            "final": f"gifts/final_{key}.wav",
         }
         JOBS[f"gifts/check_{key}"] = (
             f"Хо-хо-хо! Значит, ты хочешь {c} {i}? Скажи да или нет!"
@@ -55,12 +50,12 @@ manifest = {
     "config": {"listen_timeout_ms": 10000, "max_listen_attempts": 2},
     "nodes": {
         "greeting": {
-            "play": [f"phrases/greeting_{nid}.mp3" for nid in NAMES],
+            "play": [f"phrases/greeting_{nid}.wav" for nid in NAMES],
             "name_dependent": True,
             "next": "ask_gift",
         },
         "ask_gift": {
-            "play": ["phrases/ask_gift.mp3"],
+            "play": ["phrases/ask_gift.wav"],
             "listen": "gift",
             "next": {
                 "gift_named": "confirm",
@@ -75,35 +70,80 @@ manifest = {
         },
         "final": {"gift_audio": "final", "end_call": True},
         "reask": {
-            "play": ["phrases/reask.mp3"],
+            "play": ["phrases/reask.wav"],
             "listen": "gift",
             "next": {"gift_named": "confirm", "silence": "not_heard"},
         },
         "not_heard": {
-            "play": ["phrases/not_heard_1.mp3"],
+            "play": ["phrases/not_heard_1.wav"],
             "listen": "gift",
             "next": {"gift_named": "confirm", "silence": "give_up"},
         },
         "not_understood": {
-            "play": ["phrases/not_understood_1.mp3"],
+            "play": ["phrases/not_understood_1.wav"],
             "listen": "gift",
             "next": {"gift_named": "confirm", "silence": "give_up"},
         },
-        "give_up": {"play": ["phrases/fallback_no_gift.mp3"], "end_call": True},
+        "give_up": {"play": ["phrases/fallback_no_gift.wav"], "end_call": True},
     },
     "gifts": gifts,
     "matching": {"colors": matching_c, "items": matching_i},
 }
 
+print("загружаю Silero v5.5...")
+model, _ = torch.hub.load(
+    "snakers4/silero-models",
+    "silero_tts",
+    language="ru",
+    speaker="v5_5_ru",
+    trust_repo=True,
+)
 
-async def gen(key, text):
-    path = OUT / f"{key}.mp3"
+SPEAKER = "eugene"  # aidar — ниже и глухо; eugene — чёткая дикция, попробуйте оба
+RATE = 48000  # реальная частота синтеза
+FAKE_RATE = 42000  # частота в шапке файла: ниже 48000 = голос ниже и медленнее
+PAUSE_S = 0.35  # пауза между предложениями, секунды
+
+
+def split_sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+
+
+def gen(key, text):
+    path = OUT / f"{key}.wav"
     path.parent.mkdir(parents=True, exist_ok=True)
-    await edge_tts.Communicate(text, VOICE, pitch=PITCH, rate=RATE).save(str(path))
+
+    pieces = []
+    for s in split_sentences(text):
+        audio = model.apply_tts(
+            text=s, speaker=SPEAKER, sample_rate=RATE, put_accent=True, put_yo=True
+        )
+        if audio is None or len(audio) == 0:
+            raise RuntimeError(f"пустой фрагмент для {key}: {s}")
+        pieces.append(audio)
+
+    pause = torch.zeros(int(RATE * PAUSE_S))
+    full = []
+    for i, p in enumerate(pieces):
+        full.append(p)
+        if i < len(pieces) - 1:
+            full.append(pause)
+
+    audio = torch.cat(full)
+    pcm = (audio.numpy() * 32767).astype("int16")
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(FAKE_RATE)
+        wf.writeframes(pcm.tobytes())
 
 
-asyncio.run(asyncio.gather(*(gen(k, t) for k, t in JOBS.items())))
+for k, t in JOBS.items():
+   gen(k, t)
+   print("ok:", k)
+
 (OUT / "manifest.json").write_text(
     json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8"
-)
+ )
+
 print("готово:", len(JOBS), "файлов + manifest.json")

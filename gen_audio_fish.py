@@ -1,0 +1,317 @@
+# -*- coding: utf-8 -*-
+"""
+Генерация аудио «Звонка Деда Мороза» в два эшелона.
+Эшелон 1 — атомы, эшелон 2 — сборные check/final.
+3 параллельных потока (лимит тарифа — 5 одновременных).
+Карта map.json сохраняется потокобезопасно после каждого файла.
+Повторный запуск продолжает с места остановки.
+"""
+
+import json
+import os
+import pathlib
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from dotenv import load_dotenv
+import requests
+
+from phrases import (
+    PHRASES,
+    FILLERS,
+    ACKS,
+    WRAPPERS,
+    NAME_ATOMS,
+    COLOR_ATOMS,
+    COLOR_FORMS,
+    GENDERS,
+    ITEM_ATOMS,
+    ITEM_GENDER,
+    ITEM_CATEGORY,
+    ITEM_MATCHING,
+    COLOR_MATCHING,
+    YES_NO_MATCHING,
+)
+
+load_dotenv()
+API_KEY = os.environ.get("FISH_API_KEY")
+assert API_KEY, "FISH_API_KEY не найден в .env"
+
+REFERENCE_ID = "fae6fa8fee9343049eecc1a1ffcb2acb"
+MODEL = "s2.1-pro-free"
+OUT = pathlib.Path("public/audio")
+MAP_PATH = OUT / "map.json"
+WORKERS = 5  # одновременных запросов (максимум тарифа — 5)
+
+lock = threading.Lock()  # защита stats/map.json от гонок
+stop_event = threading.Event()  # стоп по 402
+
+# --------------------------------------------------------- эшелон 1 -------
+
+JOBS = {f"phrases/{k}": v for k, v in PHRASES.items()}
+JOBS.update({f"fillers/{k}": v for k, v in FILLERS.items()})
+JOBS.update({f"acks/{k}": v for k, v in ACKS.items()})
+JOBS.update({f"wrappers/{k}": v for k, v in WRAPPERS.items()})
+JOBS.update({f"names/{k}": v for k, v in NAME_ATOMS.items()})
+JOBS.update({f"colors/{k}": v for k, v in COLOR_ATOMS.items()})
+JOBS.update({f"items/{k}": v[0] for k, v in ITEM_ATOMS.items()})
+
+# --------------------------------------------------------- эшелон 2 -------
+
+COMBINED = {}
+for vid, (item, g, _cat) in ITEM_ATOMS.items():
+    for cid, forms in COLOR_FORMS.items():
+        adj = forms[GENDERS.index(g)]
+        key = f"{vid}_{cid}"
+        COMBINED[f"gifts/check_{key}"] = f"Значит, {adj} {item}? Скажи да или нет!"
+        COMBINED[f"gifts/final_{key}"] = (
+            f"Отлично! {adj.capitalize()} {item} будет под ёлкой! Хо-хо-хо!"
+        )
+
+# ------------------------------------------------------------- манифест ---
+
+manifest = {
+    "version": 6,
+    "mode": "constructor",
+    "child_name": "david",
+    "config": {
+        "listen_timeout_ms": 10000,
+        "max_listen_attempts": 2,
+        "filler_interval_ms": 3500,
+    },
+    "nodes": {
+        "greeting": {
+            "play": [
+                "phrases/greeting_hi.wav",
+                "names/{child_name}.wav",
+                "phrases/greeting_body.wav",
+            ],
+            "next": "announce",
+        },
+        "announce": {"play": ["phrases/announce.wav"], "next": "ask_gift"},
+        "ask_gift": {
+            "play": ["phrases/ask_gift.wav"],
+            "listen": "gift",
+            "next": {
+                "gift": "confirm",
+                "gift_only": "ask_color",
+                "silence": "not_heard",
+                "unknown": "not_understood",
+            },
+        },
+        "ask_color": {
+            "ack": ["acks/ack_remember.wav"],
+            "play": ["phrases/ask_color.wav"],
+            "listen": "color",
+            "next": {
+                "color": "confirm",
+                "silence": "not_heard",
+                "unknown": "not_understood",
+            },
+        },
+        "confirm": {
+            "combined_key": "{item}_{color}",
+            "constructor": {
+                "open": "wrappers/check_open.wav",
+                "color": True,
+                "item": True,
+                "close": "wrappers/check_close.wav",
+            },
+            "listen": "yes_no",
+            "next": {"yes": "final", "no": "reask", "unknown": "not_understood"},
+        },
+        "final": {
+            "ack": ["fillers/hohho.wav"],
+            "combined_key": "{item}_{color}",
+            "constructor": {
+                "open": "wrappers/final_open.wav",
+                "color": True,
+                "item": True,
+                "close": "wrappers/final_close.wav",
+            },
+            "next": "closing",
+        },
+        "closing": {
+            "play": [
+                "phrases/closing_open.wav",
+                "names/{child_name}.wav",
+                "fillers/hohho.wav",
+            ],
+            "end_call": True,
+        },
+        "reask": {
+            "ack": ["acks/ack_really.wav"],
+            "play": ["phrases/reask.wav"],
+            "listen": "gift",
+            "next": {"gift": "confirm", "gift_only": "ask_color", "silence": "give_up"},
+        },
+        "not_heard": {
+            "play": ["phrases/not_heard_1.wav"],
+            "listen": "gift",
+            "next": {
+                "gift": "confirm",
+                "gift_only": "ask_color",
+                "silence": "not_heard_2",
+                "unknown": "not_understood",
+            },
+        },
+        "not_heard_2": {
+            "play": ["phrases/not_heard_2.wav"],
+            "listen": "gift",
+            "next": {
+                "gift": "confirm",
+                "gift_only": "ask_color",
+                "silence": "give_up",
+                "unknown": "not_understood",
+            },
+        },
+        "not_understood": {
+            "play": ["phrases/not_understood_1.wav"],
+            "listen": "gift",
+            "next": {
+                "gift": "confirm",
+                "gift_only": "ask_color",
+                "silence": "not_understood_2",
+            },
+        },
+        "not_understood_2": {
+            "play": ["phrases/not_understood_2.wav"],
+            "listen": "gift",
+            "next": {"gift": "confirm", "gift_only": "ask_color", "silence": "give_up"},
+        },
+        "give_up": {"play": ["phrases/give_up.wav"], "end_call": True},
+        "game_intro": {
+            "play": ["phrases/game_intro.wav"],
+            "listen": "yes_no",
+            "next": {"yes": "game_praise", "no": "closing", "unknown": "closing"},
+        },
+        "game_praise": {"play": ["phrases/game_praise.wav"], "next": "closing"},
+    },
+    "fillers": [f"fillers/{k}.wav" for k in FILLERS],
+    "acks": {k: f"acks/{k}.wav" for k in ACKS},
+    "wrappers": {k: f"wrappers/{k}.wav" for k in WRAPPERS},
+    "names": {k: f"names/{k}.wav" for k in NAME_ATOMS},
+    "colors": {ck: {g: f"colors/{g}_{ck}.wav" for g in GENDERS} for ck in COLOR_FORMS},
+    "items": {k: f"items/{k}.wav" for k in ITEM_ATOMS},
+    "gender": ITEM_GENDER,
+    "categories": ITEM_CATEGORY,
+    "matching": {
+        "colors": COLOR_MATCHING,
+        "items": ITEM_MATCHING,
+        "yes_no": YES_NO_MATCHING,
+    },
+}
+
+# ------------------------------------------------------------ генерация ---
+
+session = requests.Session()
+headers = {
+    "Authorization": f"Bearer {API_KEY}",
+    "model": MODEL,
+    "Content-Type": "application/json",
+}
+
+
+def save_map(stats):
+    with lock:
+        MAP_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2), "utf-8")
+
+
+def gen(key, text, stats):
+    path = OUT / f"{key}.wav"
+    entry = {"status": "missing", "gen_time_sec": None, "size_bytes": None}
+    if path.exists():
+        entry["status"] = "skip"
+        entry["size_bytes"] = path.stat().st_size
+        with lock:
+            stats[key] = entry
+        return True
+    if stop_event.is_set():
+        return False
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    for attempt in (1, 2, 3):
+        try:
+            r = session.post(
+                "https://api.fish.audio/v1/tts",
+                headers=headers,
+                json={"text": text, "reference_id": REFERENCE_ID, "format": "wav"},
+                timeout=120,
+            )
+        except requests.RequestException as e:
+            print(f"сеть ({key}), попытка {attempt}: {e}")
+            time.sleep(3)
+            continue
+        if r.status_code == 429:
+            wait = 20 * attempt
+            print(f"лимит, жду {wait} сек ({key})...")
+            time.sleep(wait)
+            continue
+        if r.status_code == 402:
+            stop_event.set()
+            print("402: бесплатная модель закрыта. Стоп, прогресс сохранён.")
+            with lock:
+                stats[key] = entry
+            return False
+        if not r.ok:
+            print(f"ошибка {r.status_code} ({key}):", r.text[:300])
+            time.sleep(3)
+            continue
+        path.write_bytes(r.content)
+        elapsed = round(time.perf_counter() - t0, 1)
+        entry.update(
+            {"status": "ok", "gen_time_sec": elapsed, "size_bytes": path.stat().st_size}
+        )
+        with lock:
+            stats[key] = entry
+        print(f"ok: {key} за {elapsed} сек")
+        return True
+    print("НЕ УДАЛОСЬ:", key)
+    with lock:
+        stats[key] = entry
+    return False
+
+
+def run_phase(jobs, stats, phase_name):
+    ok = 0
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        futures = {ex.submit(gen, k, t, stats): k for k, t in jobs.items()}
+        for f in as_completed(futures):
+            try:
+                if f.result():
+                    ok += 1
+            except Exception as e:
+                print(f"поток упал ({futures[f]}): {e}")
+            save_map(stats)  # прогресс пишем после каждого завершённого файла
+            if stop_event.is_set():
+                break
+    print(f"{phase_name}: {ok}/{len(jobs)}")
+    return ok, len(jobs)
+
+
+stats = {}
+if MAP_PATH.exists():
+    stats = json.loads(MAP_PATH.read_text("utf-8"))
+
+n1 = n2 = t1 = t2 = 0
+try:
+    n1, t1 = run_phase(JOBS, stats, "эшелон 1")
+    if n1 == t1 and not stop_event.is_set():
+        n2, t2 = run_phase(COMBINED, stats, "эшелон 2")
+    else:
+        print("эшелон 1 не завершён — сборные пропущены, запустите снова")
+finally:
+    manifest["gifts_combined"] = {
+        k: f"gifts/{k}.wav" for k in COMBINED if (OUT / f"gifts/{k}.wav").exists()
+    }
+    (OUT / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8"
+    )
+    save_map(stats)
+
+missing = [k for k, v in stats.items() if v["status"] == "missing"]
+print(f"итог: эшелон 1 {n1}/{t1}, эшелон 2 {n2}/{t2}, записей в карте {len(stats)}")
+if missing:
+    print("НЕ ХВАТАЕТ:", ", ".join(missing[:20]))

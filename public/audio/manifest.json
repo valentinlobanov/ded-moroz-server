@@ -1,0 +1,874 @@
+{
+  "version": 6,
+  "mode": "constructor",
+  "child_name": "david",
+  "config": {
+    "listen_timeout_ms": 10000,
+    "max_listen_attempts": 2,
+    "filler_interval_ms": 3500
+  },
+  "nodes": {
+    "greeting": {
+      "play": [
+        "phrases/greeting_hi.wav",
+        "names/{child_name}.wav",
+        "phrases/greeting_body.wav"
+      ],
+      "next": "announce"
+    },
+    "announce": {
+      "play": [
+        "phrases/announce.wav"
+      ],
+      "next": "ask_gift"
+    },
+    "ask_gift": {
+      "play": [
+        "phrases/ask_gift.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "not_heard",
+        "unknown": "not_understood"
+      }
+    },
+    "ask_color": {
+      "ack": [
+        "acks/ack_remember.wav"
+      ],
+      "play": [
+        "phrases/ask_color.wav"
+      ],
+      "listen": "color",
+      "next": {
+        "color": "confirm",
+        "silence": "not_heard",
+        "unknown": "not_understood"
+      }
+    },
+    "confirm": {
+      "combined_key": "{item}_{color}",
+      "constructor": {
+        "open": "wrappers/check_open.wav",
+        "color": true,
+        "item": true,
+        "close": "wrappers/check_close.wav"
+      },
+      "listen": "yes_no",
+      "next": {
+        "yes": "final",
+        "no": "reask",
+        "unknown": "not_understood"
+      }
+    },
+    "final": {
+      "ack": [
+        "fillers/hohho.wav"
+      ],
+      "combined_key": "{item}_{color}",
+      "constructor": {
+        "open": "wrappers/final_open.wav",
+        "color": true,
+        "item": true,
+        "close": "wrappers/final_close.wav"
+      },
+      "next": "closing"
+    },
+    "closing": {
+      "play": [
+        "phrases/closing_open.wav",
+        "names/{child_name}.wav",
+        "fillers/hohho.wav"
+      ],
+      "end_call": true
+    },
+    "reask": {
+      "ack": [
+        "acks/ack_really.wav"
+      ],
+      "play": [
+        "phrases/reask.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "give_up"
+      }
+    },
+    "not_heard": {
+      "play": [
+        "phrases/not_heard_1.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "not_heard_2",
+        "unknown": "not_understood"
+      }
+    },
+    "not_heard_2": {
+      "play": [
+        "phrases/not_heard_2.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "give_up",
+        "unknown": "not_understood"
+      }
+    },
+    "not_understood": {
+      "play": [
+        "phrases/not_understood_1.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "not_understood_2"
+      }
+    },
+    "not_understood_2": {
+      "play": [
+        "phrases/not_understood_2.wav"
+      ],
+      "listen": "gift",
+      "next": {
+        "gift": "confirm",
+        "gift_only": "ask_color",
+        "silence": "give_up"
+      }
+    },
+    "give_up": {
+      "play": [
+        "phrases/give_up.wav"
+      ],
+      "end_call": true
+    },
+    "game_intro": {
+      "play": [
+        "phrases/game_intro.wav"
+      ],
+      "listen": "yes_no",
+      "next": {
+        "yes": "game_praise",
+        "no": "closing",
+        "unknown": "closing"
+      }
+    },
+    "game_praise": {
+      "play": [
+        "phrases/game_praise.wav"
+      ],
+      "next": "closing"
+    }
+  },
+  "fillers": [
+    "fillers/umm.wav",
+    "fillers/ehh.wav",
+    "fillers/nuu.wav",
+    "fillers/tak_tak.wav",
+    "fillers/podumayu.wav",
+    "fillers/hohho.wav",
+    "fillers/davai.wav",
+    "fillers/moment.wav",
+    "fillers/poshuk.wav",
+    "fillers/vot_tak.wav",
+    "fillers/govori.wav",
+    "fillers/chtoto.wav",
+    "fillers/oleni.wav",
+    "fillers/buran.wav",
+    "fillers/polius.wav"
+  ],
+  "acks": {
+    "ack_remember": "acks/ack_remember.wav",
+    "ack_good": "acks/ack_good.wav",
+    "ack_really": "acks/ack_really.wav",
+    "ack_great": "acks/ack_great.wav",
+    "ack_ok": "acks/ack_ok.wav",
+    "ack_write": "acks/ack_write.wav",
+    "ack_smart": "acks/ack_smart.wav",
+    "ack_think": "acks/ack_think.wav",
+    "ack_vot_drug": "acks/ack_vot_drug.wav",
+    "ack_young": "acks/ack_young.wav"
+  },
+  "wrappers": {
+    "check_open": "wrappers/check_open.wav",
+    "check_close": "wrappers/check_close.wav",
+    "final_open": "wrappers/final_open.wav",
+    "final_close": "wrappers/final_close.wav"
+  },
+  "names": {
+    "давид_b": "names/давид_b.wav",
+    "артем_b": "names/артем_b.wav",
+    "максим_b": "names/максим_b.wav",
+    "марк_b": "names/марк_b.wav",
+    "тимофей_b": "names/тимофей_b.wav",
+    "савва_b": "names/савва_b.wav",
+    "миша_b": "names/миша_b.wav",
+    "ваня_b": "names/ваня_b.wav",
+    "лева_b": "names/лева_b.wav",
+    "сеня_b": "names/сеня_b.wav",
+    "гоша_b": "names/гоша_b.wav",
+    "кирилл_b": "names/кирилл_b.wav",
+    "данил_b": "names/данил_b.wav",
+    "егор_b": "names/егор_b.wav",
+    "матвей_b": "names/матвей_b.wav",
+    "тихон_b": "names/тихон_b.wav",
+    "платон_b": "names/платон_b.wav",
+    "ян_b": "names/ян_b.wav",
+    "гриша_b": "names/гриша_b.wav",
+    "степа_b": "names/степа_b.wav",
+    "коля_b": "names/коля_b.wav",
+    "леша_b": "names/леша_b.wav",
+    "паша_b": "names/паша_b.wav",
+    "дима_b": "names/дима_b.wav",
+    "рома_b": "names/рома_b.wav",
+    "федор_b": "names/федор_b.wav",
+    "богдан_b": "names/богдан_b.wav",
+    "захар_b": "names/захар_b.wav",
+    "семен_b": "names/семен_b.wav",
+    "мирон_b": "names/мирон_b.wav",
+    "демид_b": "names/демид_b.wav",
+    "марат_b": "names/марат_b.wav",
+    "лев_b": "names/лев_b.wav",
+    "назар_b": "names/назар_b.wav",
+    "юра_b": "names/юра_b.wav",
+    "мия_g": "names/мия_g.wav",
+    "соня_g": "names/соня_g.wav",
+    "алиса_g": "names/алиса_g.wav",
+    "ева_g": "names/ева_g.wav",
+    "полина_g": "names/полина_g.wav",
+    "милана_g": "names/милана_g.wav",
+    "аня_g": "names/аня_g.wav",
+    "маша_g": "names/маша_g.wav",
+    "катя_g": "names/катя_g.wav",
+    "варя_g": "names/варя_g.wav",
+    "даша_g": "names/даша_g.wav",
+    "лиза_g": "names/лиза_g.wav",
+    "софья_g": "names/софья_g.wav",
+    "вероника_g": "names/вероника_g.wav",
+    "кира_g": "names/кира_g.wav",
+    "ульяна_g": "names/ульяна_g.wav",
+    "василиса_g": "names/василиса_g.wav",
+    "настя_g": "names/настя_g.wav",
+    "юля_g": "names/юля_g.wav",
+    "оля_g": "names/оля_g.wav",
+    "стеша_g": "names/стеша_g.wav",
+    "злата_g": "names/злата_g.wav",
+    "ася_g": "names/ася_g.wav",
+    "рита_g": "names/рита_g.wav",
+    "лера_g": "names/лера_g.wav",
+    "ника_g": "names/ника_g.wav",
+    "ксюша_g": "names/ксюша_g.wav",
+    "яна_g": "names/яна_g.wav",
+    "алина_g": "names/алина_g.wav",
+    "диана_g": "names/диана_g.wav",
+    "есения_g": "names/есения_g.wav",
+    "аделина_g": "names/аделина_g.wav",
+    "виолетта_g": "names/виолетта_g.wav",
+    "саша_g": "names/саша_g.wav"
+  },
+  "colors": {
+    "red": {
+      "m": "colors/m_red.wav",
+      "f": "colors/f_red.wav",
+      "n": "colors/n_red.wav",
+      "p": "colors/p_red.wav"
+    },
+    "blue": {
+      "m": "colors/m_blue.wav",
+      "f": "colors/f_blue.wav",
+      "n": "colors/n_blue.wav",
+      "p": "colors/p_blue.wav"
+    },
+    "green": {
+      "m": "colors/m_green.wav",
+      "f": "colors/f_green.wav",
+      "n": "colors/n_green.wav",
+      "p": "colors/p_green.wav"
+    },
+    "yellow": {
+      "m": "colors/m_yellow.wav",
+      "f": "colors/f_yellow.wav",
+      "n": "colors/n_yellow.wav",
+      "p": "colors/p_yellow.wav"
+    },
+    "orange": {
+      "m": "colors/m_orange.wav",
+      "f": "colors/f_orange.wav",
+      "n": "colors/n_orange.wav",
+      "p": "colors/p_orange.wav"
+    },
+    "light_blue": {
+      "m": "colors/m_light_blue.wav",
+      "f": "colors/f_light_blue.wav",
+      "n": "colors/n_light_blue.wav",
+      "p": "colors/p_light_blue.wav"
+    },
+    "purple": {
+      "m": "colors/m_purple.wav",
+      "f": "colors/f_purple.wav",
+      "n": "colors/n_purple.wav",
+      "p": "colors/p_purple.wav"
+    },
+    "pink": {
+      "m": "colors/m_pink.wav",
+      "f": "colors/f_pink.wav",
+      "n": "colors/n_pink.wav",
+      "p": "colors/p_pink.wav"
+    },
+    "brown": {
+      "m": "colors/m_brown.wav",
+      "f": "colors/f_brown.wav",
+      "n": "colors/n_brown.wav",
+      "p": "colors/p_brown.wav"
+    },
+    "black": {
+      "m": "colors/m_black.wav",
+      "f": "colors/f_black.wav",
+      "n": "colors/n_black.wav",
+      "p": "colors/p_black.wav"
+    },
+    "white": {
+      "m": "colors/m_white.wav",
+      "f": "colors/f_white.wav",
+      "n": "colors/n_white.wav",
+      "p": "colors/p_white.wav"
+    },
+    "gray": {
+      "m": "colors/m_gray.wav",
+      "f": "colors/f_gray.wav",
+      "n": "colors/n_gray.wav",
+      "p": "colors/p_gray.wav"
+    }
+  },
+  "items": {
+    "tram": "items/tram.wav",
+    "trolleybus": "items/trolleybus.wav",
+    "bus": "items/bus.wav",
+    "car": "items/car.wav",
+    "truck": "items/truck.wav",
+    "fire_truck": "items/fire_truck.wav",
+    "ambulance": "items/ambulance.wav",
+    "police_car": "items/police_car.wav",
+    "taxi": "items/taxi.wav",
+    "tractor": "items/tractor.wav",
+    "excavator": "items/excavator.wav",
+    "bulldozer": "items/bulldozer.wav",
+    "dump_truck": "items/dump_truck.wav",
+    "garbage_truck": "items/garbage_truck.wav",
+    "crane": "items/crane.wav",
+    "train": "items/train.wav",
+    "helicopter": "items/helicopter.wav",
+    "plane": "items/plane.wav",
+    "rocket": "items/rocket.wav",
+    "ship": "items/ship.wav",
+    "boat": "items/boat.wav",
+    "motorcycle": "items/motorcycle.wav",
+    "doll": "items/doll.wav",
+    "pupsik": "items/pupsik.wav",
+    "stroller": "items/stroller.wav",
+    "teddy": "items/teddy.wav",
+    "matryoshka": "items/matryoshka.wav",
+    "horse": "items/horse.wav",
+    "nevalyashka": "items/nevalyashka.wav",
+    "pyramid": "items/pyramid.wav",
+    "cubes": "items/cubes.wav",
+    "constructor": "items/constructor.wav",
+    "puzzle": "items/puzzle.wav",
+    "mosaic": "items/mosaic.wav",
+    "book": "items/book.wav",
+    "yula": "items/yula.wav",
+    "drum": "items/drum.wav",
+    "dinosaur": "items/dinosaur.wav",
+    "ball": "items/ball.wav",
+    "sled": "items/sled.wav",
+    "bicycle": "items/bicycle.wav",
+    "scooter": "items/scooter.wav",
+    "runbike": "items/runbike.wav",
+    "gyro": "items/gyro.wav",
+    "drone": "items/drone.wav",
+    "electromobile": "items/electromobile.wav"
+  },
+  "gender": {
+    "tram": "m",
+    "trolleybus": "m",
+    "bus": "m",
+    "car": "f",
+    "truck": "m",
+    "fire_truck": "f",
+    "ambulance": "f",
+    "police_car": "f",
+    "taxi": "n",
+    "tractor": "m",
+    "excavator": "m",
+    "bulldozer": "m",
+    "dump_truck": "m",
+    "garbage_truck": "m",
+    "crane": "m",
+    "train": "m",
+    "helicopter": "m",
+    "plane": "m",
+    "rocket": "f",
+    "ship": "m",
+    "boat": "f",
+    "motorcycle": "m",
+    "doll": "f",
+    "pupsik": "m",
+    "stroller": "f",
+    "teddy": "m",
+    "matryoshka": "f",
+    "horse": "f",
+    "nevalyashka": "f",
+    "pyramid": "f",
+    "cubes": "p",
+    "constructor": "m",
+    "puzzle": "m",
+    "mosaic": "f",
+    "book": "f",
+    "yula": "f",
+    "drum": "m",
+    "dinosaur": "m",
+    "ball": "m",
+    "sled": "p",
+    "bicycle": "m",
+    "scooter": "m",
+    "runbike": "m",
+    "gyro": "m",
+    "drone": "m",
+    "electromobile": "m"
+  },
+  "categories": {
+    "tram": "transport",
+    "trolleybus": "transport",
+    "bus": "transport",
+    "car": "transport",
+    "truck": "transport",
+    "fire_truck": "transport",
+    "ambulance": "transport",
+    "police_car": "transport",
+    "taxi": "transport",
+    "tractor": "transport",
+    "excavator": "transport",
+    "bulldozer": "transport",
+    "dump_truck": "transport",
+    "garbage_truck": "transport",
+    "crane": "transport",
+    "train": "transport",
+    "helicopter": "transport",
+    "plane": "transport",
+    "rocket": "transport",
+    "ship": "transport",
+    "boat": "transport",
+    "motorcycle": "transport",
+    "doll": "toys",
+    "pupsik": "toys",
+    "stroller": "toys",
+    "teddy": "toys",
+    "matryoshka": "toys",
+    "horse": "toys",
+    "nevalyashka": "toys",
+    "pyramid": "toys",
+    "cubes": "toys",
+    "constructor": "toys",
+    "puzzle": "toys",
+    "mosaic": "toys",
+    "book": "toys",
+    "yula": "toys",
+    "drum": "toys",
+    "dinosaur": "toys",
+    "ball": "toys",
+    "sled": "toys",
+    "bicycle": "modern",
+    "scooter": "modern",
+    "runbike": "modern",
+    "gyro": "modern",
+    "drone": "modern",
+    "electromobile": "modern"
+  },
+  "matching": {
+    "colors": {
+      "red": [
+        "красный",
+        "красная",
+        "красное",
+        "красные",
+        "красного",
+        "красную"
+      ],
+      "blue": [
+        "синий",
+        "синяя",
+        "синее",
+        "синие",
+        "синего",
+        "синюю"
+      ],
+      "green": [
+        "зелёный",
+        "зелёная",
+        "зелёное",
+        "зелёные",
+        "зеленый",
+        "зелёного"
+      ],
+      "yellow": [
+        "жёлтый",
+        "жёлтая",
+        "жёлтое",
+        "жёлтые",
+        "желтый",
+        "жёлтого"
+      ],
+      "orange": [
+        "оранжевый",
+        "оранжевая",
+        "оранжевое",
+        "оранжевые",
+        "оранжевого"
+      ],
+      "light_blue": [
+        "голубой",
+        "голубая",
+        "голубое",
+        "голубые",
+        "голубого"
+      ],
+      "purple": [
+        "фиолетовый",
+        "фиолетовая",
+        "фиолетовое",
+        "фиолетовые",
+        "фиолетового"
+      ],
+      "pink": [
+        "розовый",
+        "розовая",
+        "розовое",
+        "розовые",
+        "розового"
+      ],
+      "brown": [
+        "коричневый",
+        "коричневая",
+        "коричневое",
+        "коричневые",
+        "коричневого"
+      ],
+      "black": [
+        "чёрный",
+        "чёрная",
+        "чёрное",
+        "чёрные",
+        "черный",
+        "чёрного"
+      ],
+      "white": [
+        "белый",
+        "белая",
+        "белое",
+        "белые",
+        "белого"
+      ],
+      "gray": [
+        "серый",
+        "серая",
+        "серое",
+        "серые",
+        "серого"
+      ]
+    },
+    "items": {
+      "tram": [
+        "трамвай",
+        "трамвая",
+        "трамвайчик"
+      ],
+      "trolleybus": [
+        "троллейбус",
+        "троллейбуса",
+        "троллейбусик"
+      ],
+      "bus": [
+        "автобус",
+        "автобуса",
+        "автобусик"
+      ],
+      "car": [
+        "машинка",
+        "машинку",
+        "машина",
+        "машину",
+        "тачка",
+        "тачку",
+        "легковая"
+      ],
+      "truck": [
+        "грузовик",
+        "грузовика",
+        "грузовичок",
+        "фура",
+        "фургона"
+      ],
+      "fire_truck": [
+        "пожарная",
+        "пожарную",
+        "пожарная машина",
+        "пожарка",
+        "пожарку"
+      ],
+      "ambulance": [
+        "скорая",
+        "скорую",
+        "скорая помощь",
+        "медицинская",
+        "санитарная"
+      ],
+      "police_car": [
+        "полицейская",
+        "полицейскую",
+        "полицейская машина",
+        "полиция",
+        "полицейский"
+      ],
+      "taxi": [
+        "такси",
+        "такси"
+      ],
+      "tractor": [
+        "трактор",
+        "трактора",
+        "тракторик"
+      ],
+      "excavator": [
+        "экскаватор",
+        "экскаватора",
+        "экскаваторик",
+        "копалка"
+      ],
+      "bulldozer": [
+        "бульдозер",
+        "бульдозера"
+      ],
+      "dump_truck": [
+        "самосвал",
+        "самосвала"
+      ],
+      "garbage_truck": [
+        "мусоровоз",
+        "мусоровоза",
+        "мусорка"
+      ],
+      "crane": [
+        "кран",
+        "крана",
+        "краник",
+        "подъёмный кран"
+      ],
+      "train": [
+        "поезд",
+        "поезда",
+        "паровоз",
+        "паровоза",
+        "паровозик"
+      ],
+      "helicopter": [
+        "вертолёт",
+        "вертолёта",
+        "вертолет",
+        "вертолетик"
+      ],
+      "plane": [
+        "самолёт",
+        "самолёта",
+        "самолет",
+        "самолетик"
+      ],
+      "rocket": [
+        "ракета",
+        "ракету",
+        "ракетa"
+      ],
+      "ship": [
+        "кораблик",
+        "кораблика",
+        "корабль",
+        "пароход"
+      ],
+      "boat": [
+        "лодочка",
+        "лодочку",
+        "лодка",
+        "лодку",
+        "катер",
+        "катера"
+      ],
+      "motorcycle": [
+        "мотоцикл",
+        "мотоцикла",
+        "мотоциклетик",
+        "байк"
+      ],
+      "doll": [
+        "кукла",
+        "куклу",
+        "куколка",
+        "куклы",
+        "принцесса"
+      ],
+      "pupsik": [
+        "пупсик",
+        "пупсика",
+        "пупса"
+      ],
+      "stroller": [
+        "коляска",
+        "коляску",
+        "коляски"
+      ],
+      "teddy": [
+        "мишка",
+        "мишку",
+        "медведь",
+        "медвежонок",
+        "мишутка"
+      ],
+      "matryoshka": [
+        "матрёшка",
+        "матрёшку",
+        "матрешка",
+        "матрешку"
+      ],
+      "horse": [
+        "лошадка",
+        "лошадку",
+        "лошадка",
+        "лошадь",
+        "лошади"
+      ],
+      "nevalyashka": [
+        "неваляшка",
+        "неваляшку"
+      ],
+      "pyramid": [
+        "пирамидка",
+        "пирамидку",
+        "пирамида"
+      ],
+      "cubes": [
+        "кубики",
+        "кубик",
+        "кубики"
+      ],
+      "constructor": [
+        "конструктор",
+        "конструктора",
+        "лего",
+        "детали"
+      ],
+      "puzzle": [
+        "пазл",
+        "пазла",
+        "пазлы"
+      ],
+      "mosaic": [
+        "мозаика",
+        "мозаику",
+        "мозаики"
+      ],
+      "book": [
+        "книжка",
+        "книжку",
+        "книга",
+        "книгу"
+      ],
+      "yula": [
+        "юла",
+        "юлу",
+        "юлa"
+      ],
+      "drum": [
+        "барабан",
+        "барабана",
+        "барабанчик"
+      ],
+      "dinosaur": [
+        "динозавр",
+        "динозавра",
+        "динозаврик",
+        "дракон",
+        "дракона"
+      ],
+      "ball": [
+        "мяч",
+        "мячика",
+        "мячик"
+      ],
+      "sled": [
+        "санки",
+        "санки",
+        "сани"
+      ],
+      "bicycle": [
+        "велосипед",
+        "велосипеда",
+        "велики"
+      ],
+      "scooter": [
+        "самокат",
+        "самоката",
+        "самокатик"
+      ],
+      "runbike": [
+        "беговел",
+        "беговела",
+        "беговелик"
+      ],
+      "gyro": [
+        "гироскутер",
+        "гироскутера"
+      ],
+      "drone": [
+        "дрон",
+        "дрона",
+        "квадрокоптер",
+        "квадрокоптера"
+      ],
+      "electromobile": [
+        "электромобиль",
+        "электромобиля",
+        "электромашина"
+      ]
+    },
+    "yes_no": {
+      "yes": [
+        "да",
+        "ага",
+        "конечно",
+        "хочу",
+        "да да",
+        "давай",
+        "хорошо",
+        "ладно",
+        "окей"
+      ],
+      "no": [
+        "нет",
+        "не",
+        "неа",
+        "не хочу",
+        "нет нет",
+        "другой",
+        "другую",
+        "другое"
+      ]
+    }
+  },
+  "gifts_combined": {}
+}
