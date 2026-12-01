@@ -73,7 +73,7 @@ for vid, (item, g, _cat) in ITEM_ATOMS.items():
 # ------------------------------------------------------------- манифест ---
 
 manifest = {
-    "version": 7,
+    "version": 8,
     "mode": "constructor",
     "child_name": "давид_b",
     "config": {
@@ -225,10 +225,10 @@ manifest = {
     "gender": ITEM_GENDER,
     "categories": ITEM_CATEGORY,
     "matching": {
+        "names": NAME_MATCHING,
         "colors": COLOR_MATCHING,
         "items": ITEM_MATCHING,
         "yes_no": YES_NO_MATCHING,
-        "names": NAME_MATCHING,
     },
 }
 

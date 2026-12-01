@@ -188,8 +188,9 @@ NAME_ALIASES = {
     "юра_b": ["юрий"],
     "фёдор_b": ["федор"],
     "семён_b": ["семен"],
+    "лев_b": ["лёва", "левушка"],
     "саша_g": ["александра"],
-    "аня_g": ["анна", "аннушка"],
+    "аня_g": ["анна", "аннушка", "анюта", "анечка"],
     "настя_g": ["настасья", "анастасия"],
     "катя_g": ["екатерина", "катюша"],
     "маша_g": ["мария", "марья", "марийка"],
@@ -230,11 +231,6 @@ for _n in NAME_GIRLS:
         NAME_MATCHING.setdefault(_f, [])
         if (_k + "_g") not in NAME_MATCHING[_f]:
             NAME_MATCHING[_f].append(_k + "_g")
-
-assert not [
-    k for k in NAME_ALIASES_N if k not in NAME_ATOMS
-], "NAME_ALIASES ссылается на несуществующие атомы"
-
 
 # --- контроль соответствия ---
 _MISS_ALIASES = [k for k in NAME_ALIASES_N if k not in NAME_ATOMS]

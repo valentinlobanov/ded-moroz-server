@@ -19,7 +19,7 @@ from phrases import (
 )
 
 AUDIO_BASE = "https://ВАШ-ХОСТ/audio"  # тот же, что в .env клиента
-MANIFEST_VERSION = 7  # поднять после добавления фраз ask_name
+MANIFEST_VERSION = 8  # поднять после добавления фраз ask_name
 
 
 def build_manifest() -> dict:

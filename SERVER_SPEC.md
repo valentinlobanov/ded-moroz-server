@@ -96,7 +96,7 @@
 
 ```jsonc
 {
-  "version": 7,
+  "version": 8,
   "mode": "constructor",
   "child_name": "david",            // дефолтное имя-ключ, если ASR не расслышал
   "config": {
