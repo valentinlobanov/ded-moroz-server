@@ -75,7 +75,7 @@ for vid, (item, g, _cat) in ITEM_ATOMS.items():
 manifest = {
     "version": 7,
     "mode": "constructor",
-    "child_name": "david",
+    "child_name": "давид_b",
     "config": {
         "listen_timeout_ms": 10000,
         "max_listen_attempts": 2,
