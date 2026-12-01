@@ -32,6 +32,7 @@ from phrases import (
     ITEM_MATCHING,
     COLOR_MATCHING,
     YES_NO_MATCHING,
+    NAME_MATCHING,
 )
 
 load_dotenv()
@@ -72,7 +73,7 @@ for vid, (item, g, _cat) in ITEM_ATOMS.items():
 # ------------------------------------------------------------- манифест ---
 
 manifest = {
-    "version": 6,
+    "version": 7,
     "mode": "constructor",
     "child_name": "david",
     "config": {
@@ -82,11 +83,38 @@ manifest = {
     },
     "nodes": {
         "greeting": {
-            "play": [
-                "phrases/greeting_hi.wav",
-                "names/{child_name}.wav",
-                "phrases/greeting_body.wav",
-            ],
+            "play": ["phrases/greeting_hi.wav"],
+            "next": "ask_name",
+        },
+        "ask_name": {
+            "play": ["phrases/ask_name.wav"],
+            "listen": "name",
+            "next": {
+                "name": "name_ack",
+                "silence": "not_heard_name",
+                "unknown": "not_heard_name",
+            },
+        },
+        "not_heard_name": {
+            "play": ["phrases/ask_name_2.wav"],
+            "listen": "name",
+            "next": {
+                "name": "name_ack",
+                "silence": "name_fallback",
+                "unknown": "name_fallback",
+            },
+        },
+        "name_fallback": {
+            # имя не расслышали дважды — остаётся дефолтное из config.child_name
+            "play": ["fillers/hohho.wav"],
+            "next": "greeting_body",
+        },
+        "name_ack": {
+            "play": ["phrases/name_ack.wav", "names/{child_name}.wav"],
+            "next": "greeting_body",
+        },
+        "greeting_body": {
+            "play": ["phrases/greeting_body.wav"],
             "next": "announce",
         },
         "announce": {"play": ["phrases/announce.wav"], "next": "ask_gift"},
@@ -200,6 +228,7 @@ manifest = {
         "colors": COLOR_MATCHING,
         "items": ITEM_MATCHING,
         "yes_no": YES_NO_MATCHING,
+        "names": NAME_MATCHING,
     },
 }
 
@@ -303,13 +332,21 @@ try:
     else:
         print("эшелон 1 не завершён — сборные пропущены, запустите снова")
 finally:
-    manifest["gifts_combined"] = {
-        k: f"gifts/{k}.wav" for k in COMBINED if (OUT / f"gifts/{k}.wav").exists()
-    }
-    (OUT / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8"
-    )
     save_map(stats)
+    missing = [k for k, v in stats.items() if v["status"] == "missing"]
+    if not missing:
+        manifest["gifts_combined"] = {
+            k: f"gifts/{k}.wav" for k in COMBINED if (OUT / f"gifts/{k}.wav").exists()
+        }
+        (OUT / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8"
+        )
+        print(f"манифест v{manifest['version']} опубликован")
+    else:
+        print("манифест НЕ обновлён — аудио сгенерированы не все:")
+        print(", ".join(missing[:20]))
+        print("запустите скрипт снова, он продолжит с места остановки")
+
 
 missing = [k for k, v in stats.items() if v["status"] == "missing"]
 print(f"итог: эшелон 1 {n1}/{t1}, эшелон 2 {n2}/{t2}, записей в карте {len(stats)}")
