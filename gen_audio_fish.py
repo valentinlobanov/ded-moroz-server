@@ -92,9 +92,42 @@ manifest = {
     "mode": "constructor",
     "child_name": "давид_b",
     "config": {
+        "start": "greeting",
+        "fallback": "give_up",
+        "lang": "ru-RU",
+        "max_depth": 60,
         "listen_timeout_ms": 10000,
         "max_listen_attempts": 2,
         "filler_interval_ms": 3500,
+    },
+    "ui": {
+        "title": "Звонок Деда Мороза",
+        "caller": "Дед Мороз",
+        "subtitle": "Северный полюс",
+        "ended": "Звонок завершён!",
+        "captions": {
+            "greeting_hi": "Хо-хо-хо!",
+            "ask_name_2": "Повтори, как тебя зовут?",
+            "ask_name": "А как тебя зовут?",
+            "name_ack": "Красивое имя!",
+            "greeting_body_2": "Тогда слушай внимательно",
+            "greeting_body": "Это Дед Мороз!",
+            "ask_letter": "Письмо уже отправил?",
+            "announce_2": "Слушаю тебя",
+            "announce": "Слушаю тебя",
+            "ask_gift_2": "А ещё что-нибудь?",
+            "ask_gift": "Какой подарок хочешь?",
+            "ask_color": "А какого цвета?",
+            "check_open": "Правильно?",
+            "final_open": "Будет под ёлкой!",
+            "closing_open": "До встречи!",
+            "reask": "Давай ещё раз",
+            "not_heard": "Не расслышал",
+            "not_understood": "Не понял",
+            "give_up": "Ладно, я сам угадаю",
+            "game_intro": "Поиграем?",
+            "game_praise": "Молодец!",
+        },
     },
     "nodes": {
         "greeting": {
@@ -200,7 +233,7 @@ manifest = {
             },
         },
         "confirm_2": {
-            "combined_key": "{item}_{color}",
+            "combined": "gifts/check_{item}_{color}.wav",
             "constructor": {
                 "open": wv("check_open"),
                 "color": True,
@@ -211,7 +244,7 @@ manifest = {
             "next": {"yes": "final", "no": "ask_gift_2", "unknown": "final"},
         },
         "confirm": {
-            "combined_key": "{item}_{color}",
+            "combined": "gifts/check_{item}_{color}.wav",
             "constructor": {
                 "open": wv("check_open"),
                 "color": True,
@@ -223,7 +256,7 @@ manifest = {
         },
         "final": {
             "ack": ["fillers/hohho.wav"],
-            "combined_key": "{item}_{color}",
+            "combined": "gifts/final_{item}_{color}.wav",
             "constructor": {
                 "open": wv("final_open"),
                 "color": True,
@@ -413,7 +446,7 @@ finally:
     missing = [k for k, v in stats.items() if v["status"] == "missing"]
     if not missing:
         manifest["gifts_combined"] = {
-            k: f"gifts/{k}.wav" for k in COMBINED if (OUT / f"gifts/{k}.wav").exists()
+            f"{k}.wav": f"{k}.wav" for k in COMBINED if (OUT / f"{k}.wav").exists()
         }
         (OUT / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8"
