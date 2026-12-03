@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 11,
   "mode": "constructor",
   "child_name": "давид_b",
   "config": {
@@ -9,14 +9,36 @@
   },
   "nodes": {
     "greeting": {
-      "play": [
-        "phrases/greeting_hi.wav"
+      "play_variants": [
+        [
+          "phrases/greeting_hi_1.wav"
+        ],
+        [
+          "phrases/greeting_hi_2.wav"
+        ],
+        [
+          "phrases/greeting_hi_3.wav"
+        ],
+        [
+          "phrases/greeting_hi_4.wav"
+        ]
       ],
       "next": "ask_name"
     },
     "ask_name": {
-      "play": [
-        "phrases/ask_name.wav"
+      "play_variants": [
+        [
+          "phrases/ask_name_1.wav"
+        ],
+        [
+          "phrases/ask_name_2.wav"
+        ],
+        [
+          "phrases/ask_name_3.wav"
+        ],
+        [
+          "phrases/ask_name_4.wav"
+        ]
       ],
       "listen": "name",
       "next": {
@@ -26,8 +48,19 @@
       }
     },
     "not_heard_name": {
-      "play": [
-        "phrases/ask_name_2.wav"
+      "play_variants": [
+        [
+          "phrases/ask_name_2_1.wav"
+        ],
+        [
+          "phrases/ask_name_2_2.wav"
+        ],
+        [
+          "phrases/ask_name_2_3.wav"
+        ],
+        [
+          "phrases/ask_name_2_4.wav"
+        ]
       ],
       "listen": "name",
       "next": {
@@ -43,27 +76,131 @@
       "next": "greeting_body"
     },
     "name_ack": {
-      "play": [
-        "phrases/name_ack.wav",
-        "names/{child_name}.wav"
+      "play_variants": [
+        [
+          "phrases/name_ack_1.wav",
+          "names/{child_name}.wav"
+        ],
+        [
+          "phrases/name_ack_2.wav",
+          "names/{child_name}.wav"
+        ],
+        [
+          "phrases/name_ack_3.wav",
+          "names/{child_name}.wav"
+        ],
+        [
+          "phrases/name_ack_4.wav",
+          "names/{child_name}.wav"
+        ]
       ],
       "next": "greeting_body"
     },
     "greeting_body": {
-      "play": [
-        "phrases/greeting_body.wav"
+      "play_variants": [
+        [
+          "phrases/greeting_body_1.wav"
+        ],
+        [
+          "phrases/greeting_body_2.wav"
+        ],
+        [
+          "phrases/greeting_body_3.wav"
+        ],
+        [
+          "phrases/greeting_body_4.wav"
+        ]
       ],
-      "next": "announce"
+      "next": "ask_letter"
+    },
+    "ask_letter": {
+      "play_variants": [
+        [
+          "phrases/ask_letter_1.wav"
+        ],
+        [
+          "phrases/ask_letter_2.wav"
+        ],
+        [
+          "phrases/ask_letter_3.wav"
+        ],
+        [
+          "phrases/ask_letter_4.wav"
+        ]
+      ],
+      "listen": "yes_no",
+      "next": {
+        "yes": "greeting_body_2",
+        "no": "announce",
+        "silence": "announce",
+        "unknown": "announce"
+      }
+    },
+    "greeting_body_2": {
+      "play_variants": [
+        [
+          "phrases/greeting_body_2_1.wav"
+        ],
+        [
+          "phrases/greeting_body_2_2.wav"
+        ],
+        [
+          "phrases/greeting_body_2_3.wav"
+        ],
+        [
+          "phrases/greeting_body_2_4.wav"
+        ]
+      ],
+      "next": "announce_2"
+    },
+    "announce_2": {
+      "play_variants": [
+        [
+          "phrases/announce_2_1.wav"
+        ],
+        [
+          "phrases/announce_2_2.wav"
+        ],
+        [
+          "phrases/announce_2_3.wav"
+        ],
+        [
+          "phrases/announce_2_4.wav"
+        ]
+      ],
+      "next": "ask_gift"
     },
     "announce": {
-      "play": [
-        "phrases/announce.wav"
+      "play_variants": [
+        [
+          "phrases/announce_1.wav"
+        ],
+        [
+          "phrases/announce_2.wav"
+        ],
+        [
+          "phrases/announce_3.wav"
+        ],
+        [
+          "phrases/announce_4.wav"
+        ]
       ],
       "next": "ask_gift"
     },
     "ask_gift": {
-      "play": [
-        "phrases/ask_gift.wav"
+      "play_variants": [
+        [
+          "phrases/ask_gift_1.wav"
+        ],
+        [
+          "phrases/ask_gift_2.wav"
+        ],
+        [
+          "phrases/ask_gift_3.wav"
+        ],
+        [
+          "phrases/ask_gift_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -77,8 +214,19 @@
       "ack": [
         "acks/ack_remember.wav"
       ],
-      "play": [
-        "phrases/ask_color.wav"
+      "play_variants": [
+        [
+          "phrases/ask_color_1.wav"
+        ],
+        [
+          "phrases/ask_color_2.wav"
+        ],
+        [
+          "phrases/ask_color_3.wav"
+        ],
+        [
+          "phrases/ask_color_4.wav"
+        ]
       ],
       "listen": "color",
       "next": {
@@ -87,17 +235,102 @@
         "unknown": "not_understood"
       }
     },
-    "confirm": {
+    "ask_gift_2": {
+      "play_variants": [
+        [
+          "phrases/ask_gift_2_1.wav"
+        ],
+        [
+          "phrases/ask_gift_2_2.wav"
+        ],
+        [
+          "phrases/ask_gift_2_3.wav"
+        ],
+        [
+          "phrases/ask_gift_2_4.wav"
+        ]
+      ],
+      "listen": "gift",
+      "gift_index": 2,
+      "next": {
+        "gift": "confirm_2",
+        "gift_only": "ask_color_2",
+        "silence": "final",
+        "unknown": "final"
+      }
+    },
+    "ask_color_2": {
+      "ack": [
+        "acks/ack_remember.wav"
+      ],
+      "play_variants": [
+        [
+          "phrases/ask_color_1.wav"
+        ],
+        [
+          "phrases/ask_color_2.wav"
+        ],
+        [
+          "phrases/ask_color_3.wav"
+        ],
+        [
+          "phrases/ask_color_4.wav"
+        ]
+      ],
+      "listen": "color",
+      "color_index": 2,
+      "next": {
+        "color": "confirm_2",
+        "silence": "final",
+        "unknown": "final"
+      }
+    },
+    "confirm_2": {
       "combined_key": "{item}_{color}",
       "constructor": {
-        "open": "wrappers/check_open.wav",
+        "open": [
+          "wrappers/check_open_1.wav",
+          "wrappers/check_open_2.wav",
+          "wrappers/check_open_3.wav",
+          "wrappers/check_open_4.wav"
+        ],
         "color": true,
         "item": true,
-        "close": "wrappers/check_close.wav"
+        "close": [
+          "wrappers/check_close_1.wav",
+          "wrappers/check_close_2.wav",
+          "wrappers/check_close_3.wav",
+          "wrappers/check_close_4.wav"
+        ]
       },
       "listen": "yes_no",
       "next": {
         "yes": "final",
+        "no": "ask_gift_2",
+        "unknown": "final"
+      }
+    },
+    "confirm": {
+      "combined_key": "{item}_{color}",
+      "constructor": {
+        "open": [
+          "wrappers/check_open_1.wav",
+          "wrappers/check_open_2.wav",
+          "wrappers/check_open_3.wav",
+          "wrappers/check_open_4.wav"
+        ],
+        "color": true,
+        "item": true,
+        "close": [
+          "wrappers/check_close_1.wav",
+          "wrappers/check_close_2.wav",
+          "wrappers/check_close_3.wav",
+          "wrappers/check_close_4.wav"
+        ]
+      },
+      "listen": "yes_no",
+      "next": {
+        "yes": "ask_gift_2",
         "no": "reask",
         "unknown": "not_understood"
       }
@@ -108,18 +341,45 @@
       ],
       "combined_key": "{item}_{color}",
       "constructor": {
-        "open": "wrappers/final_open.wav",
+        "open": [
+          "wrappers/final_open_1.wav",
+          "wrappers/final_open_2.wav",
+          "wrappers/final_open_3.wav",
+          "wrappers/final_open_4.wav"
+        ],
         "color": true,
         "item": true,
-        "close": "wrappers/final_close.wav"
+        "close": [
+          "wrappers/final_close_1.wav",
+          "wrappers/final_close_2.wav",
+          "wrappers/final_close_3.wav",
+          "wrappers/final_close_4.wav"
+        ]
       },
       "next": "closing"
     },
     "closing": {
-      "play": [
-        "phrases/closing_open.wav",
-        "names/{child_name}.wav",
-        "fillers/hohho.wav"
+      "play_variants": [
+        [
+          "phrases/closing_open_1.wav",
+          "names/{child_name}.wav",
+          "fillers/hohho.wav"
+        ],
+        [
+          "phrases/closing_open_2.wav",
+          "names/{child_name}.wav",
+          "fillers/hohho.wav"
+        ],
+        [
+          "phrases/closing_open_3.wav",
+          "names/{child_name}.wav",
+          "fillers/hohho.wav"
+        ],
+        [
+          "phrases/closing_open_4.wav",
+          "names/{child_name}.wav",
+          "fillers/hohho.wav"
+        ]
       ],
       "end_call": true
     },
@@ -127,8 +387,19 @@
       "ack": [
         "acks/ack_really.wav"
       ],
-      "play": [
-        "phrases/reask.wav"
+      "play_variants": [
+        [
+          "phrases/reask_1.wav"
+        ],
+        [
+          "phrases/reask_2.wav"
+        ],
+        [
+          "phrases/reask_3.wav"
+        ],
+        [
+          "phrases/reask_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -138,8 +409,19 @@
       }
     },
     "not_heard": {
-      "play": [
-        "phrases/not_heard_1.wav"
+      "play_variants": [
+        [
+          "phrases/not_heard_1_1.wav"
+        ],
+        [
+          "phrases/not_heard_1_2.wav"
+        ],
+        [
+          "phrases/not_heard_1_3.wav"
+        ],
+        [
+          "phrases/not_heard_1_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -150,8 +432,19 @@
       }
     },
     "not_heard_2": {
-      "play": [
-        "phrases/not_heard_2.wav"
+      "play_variants": [
+        [
+          "phrases/not_heard_2_1.wav"
+        ],
+        [
+          "phrases/not_heard_2_2.wav"
+        ],
+        [
+          "phrases/not_heard_2_3.wav"
+        ],
+        [
+          "phrases/not_heard_2_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -162,8 +455,19 @@
       }
     },
     "not_understood": {
-      "play": [
-        "phrases/not_understood_1.wav"
+      "play_variants": [
+        [
+          "phrases/not_understood_1_1.wav"
+        ],
+        [
+          "phrases/not_understood_1_2.wav"
+        ],
+        [
+          "phrases/not_understood_1_3.wav"
+        ],
+        [
+          "phrases/not_understood_1_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -173,8 +477,19 @@
       }
     },
     "not_understood_2": {
-      "play": [
-        "phrases/not_understood_2.wav"
+      "play_variants": [
+        [
+          "phrases/not_understood_2_1.wav"
+        ],
+        [
+          "phrases/not_understood_2_2.wav"
+        ],
+        [
+          "phrases/not_understood_2_3.wav"
+        ],
+        [
+          "phrases/not_understood_2_4.wav"
+        ]
       ],
       "listen": "gift",
       "next": {
@@ -184,14 +499,36 @@
       }
     },
     "give_up": {
-      "play": [
-        "phrases/give_up.wav"
+      "play_variants": [
+        [
+          "phrases/give_up_1.wav"
+        ],
+        [
+          "phrases/give_up_2.wav"
+        ],
+        [
+          "phrases/give_up_3.wav"
+        ],
+        [
+          "phrases/give_up_4.wav"
+        ]
       ],
       "end_call": true
     },
     "game_intro": {
-      "play": [
-        "phrases/game_intro.wav"
+      "play_variants": [
+        [
+          "phrases/game_intro_1.wav"
+        ],
+        [
+          "phrases/game_intro_2.wav"
+        ],
+        [
+          "phrases/game_intro_3.wav"
+        ],
+        [
+          "phrases/game_intro_4.wav"
+        ]
       ],
       "listen": "yes_no",
       "next": {
@@ -201,8 +538,19 @@
       }
     },
     "game_praise": {
-      "play": [
-        "phrases/game_praise.wav"
+      "play_variants": [
+        [
+          "phrases/game_praise_1.wav"
+        ],
+        [
+          "phrases/game_praise_2.wav"
+        ],
+        [
+          "phrases/game_praise_3.wav"
+        ],
+        [
+          "phrases/game_praise_4.wav"
+        ]
       ],
       "next": "closing"
     }
@@ -235,12 +583,6 @@
     "ack_think": "acks/ack_think.wav",
     "ack_vot_drug": "acks/ack_vot_drug.wav",
     "ack_young": "acks/ack_young.wav"
-  },
-  "wrappers": {
-    "check_open": "wrappers/check_open.wav",
-    "check_close": "wrappers/check_close.wav",
-    "final_open": "wrappers/final_open.wav",
-    "final_close": "wrappers/final_close.wav"
   },
   "names": {
     "давид_b": "names/давид_b.wav",
@@ -568,22 +910,22 @@
       "савва": [
         "савва_b"
       ],
+      "мишенька": [
+        "миша_b"
+      ],
       "миша": [
         "миша_b"
       ],
       "михаил": [
         "миша_b"
       ],
-      "мишенька": [
-        "миша_b"
+      "иванушка": [
+        "ваня_b"
       ],
       "иван": [
         "ваня_b"
       ],
       "ваня": [
-        "ваня_b"
-      ],
-      "иванушка": [
         "ваня_b"
       ],
       "лева": [
@@ -593,10 +935,10 @@
       "сеня": [
         "сеня_b"
       ],
-      "арсений": [
+      "арсенька": [
         "сеня_b"
       ],
-      "арсенька": [
+      "арсений": [
         "сеня_b"
       ],
       "гоша": [
@@ -629,23 +971,26 @@
       "гриша": [
         "гриша_b"
       ],
-      "степан": [
-        "степа_b"
-      ],
       "степаныч": [
         "степа_b"
       ],
       "степа": [
         "степа_b"
       ],
-      "коля": [
-        "коля_b"
+      "степан": [
+        "степа_b"
       ],
       "колян": [
         "коля_b"
       ],
       "николай": [
         "коля_b"
+      ],
+      "коля": [
+        "коля_b"
+      ],
+      "леша": [
+        "леша_b"
       ],
       "алексей": [
         "леша_b"
@@ -654,9 +999,6 @@
         "леша_b"
       ],
       "александр": [
-        "леша_b"
-      ],
-      "леша": [
         "леша_b"
       ],
       "паша": [
@@ -674,10 +1016,10 @@
       "дмитрий": [
         "дима_b"
       ],
-      "роман": [
+      "рома": [
         "рома_b"
       ],
-      "рома": [
+      "роман": [
         "рома_b"
       ],
       "федор": [
@@ -701,10 +1043,10 @@
       "марат": [
         "марат_b"
       ],
-      "левушка": [
+      "лев": [
         "лев_b"
       ],
-      "лев": [
+      "левушка": [
         "лев_b"
       ],
       "назар": [
@@ -770,19 +1112,19 @@
       "милана": [
         "милана_g"
       ],
-      "аня": [
-        "аня_g"
-      ],
-      "анечка": [
+      "анна": [
         "аня_g"
       ],
       "аннушка": [
         "аня_g"
       ],
-      "анюта": [
+      "анечка": [
         "аня_g"
       ],
-      "анна": [
+      "аня": [
+        "аня_g"
+      ],
+      "анюта": [
         "аня_g"
       ],
       "мария": [
@@ -791,25 +1133,25 @@
       "маша": [
         "маша_g"
       ],
-      "марья": [
+      "марийка": [
         "маша_g"
       ],
-      "марийка": [
+      "марья": [
         "маша_g"
       ],
       "катюша": [
         "катя_g"
       ],
-      "екатерина": [
-        "катя_g"
-      ],
       "катя": [
         "катя_g"
       ],
-      "варя": [
-        "варя_g"
+      "екатерина": [
+        "катя_g"
       ],
       "варвара": [
+        "варя_g"
+      ],
+      "варя": [
         "варя_g"
       ],
       "дарья": [
@@ -818,10 +1160,10 @@
       "даша": [
         "даша_g"
       ],
-      "елизавета": [
+      "лиза": [
         "лиза_g"
       ],
-      "лиза": [
+      "елизавета": [
         "лиза_g"
       ],
       "софья": [
@@ -854,10 +1196,10 @@
       "юля": [
         "юля_g"
       ],
-      "ольга": [
+      "оля": [
         "оля_g"
       ],
-      "оля": [
+      "ольга": [
         "оля_g"
       ],
       "стеша": [
@@ -884,13 +1226,13 @@
       "ника": [
         "ника_g"
       ],
+      "ксения": [
+        "ксюша_g"
+      ],
       "оксана": [
         "ксюша_g"
       ],
       "ксюша": [
-        "ксюша_g"
-      ],
-      "ксения": [
         "ксюша_g"
       ],
       "яна": [

@@ -18,10 +18,8 @@ from dotenv import load_dotenv
 import requests
 
 from phrases import (
-    PHRASES,
     FILLERS,
     ACKS,
-    WRAPPERS,
     NAME_ATOMS,
     COLOR_ATOMS,
     COLOR_FORMS,
@@ -33,6 +31,8 @@ from phrases import (
     COLOR_MATCHING,
     YES_NO_MATCHING,
     NAME_MATCHING,
+    PHRASE_SETS,
+    WRAPPER_SETS,
 )
 
 load_dotenv()
@@ -50,13 +50,17 @@ stop_event = threading.Event()  # стоп по 402
 
 # --------------------------------------------------------- эшелон 1 -------
 
-JOBS = {f"phrases/{k}": v for k, v in PHRASES.items()}
-JOBS.update({f"fillers/{k}": v for k, v in FILLERS.items()})
+JOBS = {f"fillers/{k}": v for k, v in FILLERS.items()}
 JOBS.update({f"acks/{k}": v for k, v in ACKS.items()})
-JOBS.update({f"wrappers/{k}": v for k, v in WRAPPERS.items()})
 JOBS.update({f"names/{k}": v for k, v in NAME_ATOMS.items()})
 JOBS.update({f"colors/{k}": v for k, v in COLOR_ATOMS.items()})
 JOBS.update({f"items/{k}": v[0] for k, v in ITEM_ATOMS.items()})
+for key, texts in PHRASE_SETS.items():
+    for i, text in enumerate(texts, 1):
+        JOBS[f"phrases/{key}_{i}"] = text
+for key, texts in WRAPPER_SETS.items():
+    for i, text in enumerate(texts, 1):
+        JOBS[f"wrappers/{key}_{i}"] = text
 
 # --------------------------------------------------------- эшелон 2 -------
 
@@ -72,8 +76,19 @@ for vid, (item, g, _cat) in ITEM_ATOMS.items():
 
 # ------------------------------------------------------------- манифест ---
 
+
+def pv(key, n=4):
+    """play_variants: список наборов по одному файлу фразы."""
+    return [[f"phrases/{key}_{i}.wav"] for i in range(1, n + 1)]
+
+
+def wv(key, n=4):
+    """Массив вариантов обёртки для конструктора."""
+    return [f"wrappers/{key}_{i}.wav" for i in range(1, n + 1)]
+
+
 manifest = {
-    "version": 8,
+    "version": 11,
     "mode": "constructor",
     "child_name": "давид_b",
     "config": {
@@ -83,11 +98,11 @@ manifest = {
     },
     "nodes": {
         "greeting": {
-            "play": ["phrases/greeting_hi.wav"],
+            "play_variants": pv("greeting_hi"),
             "next": "ask_name",
         },
         "ask_name": {
-            "play": ["phrases/ask_name.wav"],
+            "play_variants": pv("ask_name"),
             "listen": "name",
             "next": {
                 "name": "name_ack",
@@ -96,7 +111,7 @@ manifest = {
             },
         },
         "not_heard_name": {
-            "play": ["phrases/ask_name_2.wav"],
+            "play_variants": pv("ask_name_2"),
             "listen": "name",
             "next": {
                 "name": "name_ack",
@@ -110,16 +125,40 @@ manifest = {
             "next": "greeting_body",
         },
         "name_ack": {
-            "play": ["phrases/name_ack.wav", "names/{child_name}.wav"],
+            "play_variants": [
+                [f"phrases/name_ack_{i}.wav", "names/{child_name}.wav"]
+                for i in range(1, 5)
+            ],
             "next": "greeting_body",
         },
         "greeting_body": {
-            "play": ["phrases/greeting_body.wav"],
-            "next": "announce",
+            "play_variants": pv("greeting_body"),
+            "next": "ask_letter",
         },
-        "announce": {"play": ["phrases/announce.wav"], "next": "ask_gift"},
+        "ask_letter": {
+            "play_variants": pv("ask_letter"),
+            "listen": "yes_no",
+            "next": {
+                "yes": "greeting_body_2",
+                "no": "announce",
+                "silence": "announce",  # не расслышали — обычный путь, безопасно
+                "unknown": "announce",
+            },
+        },
+        "greeting_body_2": {
+            "play_variants": pv("greeting_body_2"),
+            "next": "announce_2",
+        },
+        "announce_2": {
+            "play_variants": pv("announce_2"),
+            "next": "ask_gift",
+        },
+        "announce": {
+            "play_variants": pv("announce"),
+            "next": "ask_gift",
+        },
         "ask_gift": {
-            "play": ["phrases/ask_gift.wav"],
+            "play_variants": pv("ask_gift"),
             "listen": "gift",
             "next": {
                 "gift": "confirm",
@@ -130,7 +169,7 @@ manifest = {
         },
         "ask_color": {
             "ack": ["acks/ack_remember.wav"],
-            "play": ["phrases/ask_color.wav"],
+            "play_variants": pv("ask_color"),
             "listen": "color",
             "next": {
                 "color": "confirm",
@@ -138,44 +177,80 @@ manifest = {
                 "unknown": "not_understood",
             },
         },
+        "ask_gift_2": {
+            "play_variants": pv("ask_gift_2"),
+            "listen": "gift",
+            "gift_index": 2,
+            "next": {
+                "gift": "confirm_2",
+                "gift_only": "ask_color_2",
+                "silence": "final",
+                "unknown": "final",
+            },
+        },
+        "ask_color_2": {
+            "ack": ["acks/ack_remember.wav"],
+            "play_variants": pv("ask_color"),
+            "listen": "color",
+            "color_index": 2,
+            "next": {
+                "color": "confirm_2",
+                "silence": "final",
+                "unknown": "final",
+            },
+        },
+        "confirm_2": {
+            "combined_key": "{item}_{color}",
+            "constructor": {
+                "open": wv("check_open"),
+                "color": True,
+                "item": True,
+                "close": wv("check_close"),
+            },
+            "listen": "yes_no",
+            "next": {"yes": "final", "no": "ask_gift_2", "unknown": "final"},
+        },
         "confirm": {
             "combined_key": "{item}_{color}",
             "constructor": {
-                "open": "wrappers/check_open.wav",
+                "open": wv("check_open"),
                 "color": True,
                 "item": True,
-                "close": "wrappers/check_close.wav",
+                "close": wv("check_close"),
             },
             "listen": "yes_no",
-            "next": {"yes": "final", "no": "reask", "unknown": "not_understood"},
+            "next": {"yes": "ask_gift_2", "no": "reask", "unknown": "not_understood"},
         },
         "final": {
             "ack": ["fillers/hohho.wav"],
             "combined_key": "{item}_{color}",
             "constructor": {
-                "open": "wrappers/final_open.wav",
+                "open": wv("final_open"),
                 "color": True,
                 "item": True,
-                "close": "wrappers/final_close.wav",
+                "close": wv("final_close"),
             },
             "next": "closing",
         },
         "closing": {
-            "play": [
-                "phrases/closing_open.wav",
-                "names/{child_name}.wav",
-                "fillers/hohho.wav",
+            "play_variants": [
+                [
+                    f"phrases/closing_open_{i}.wav",
+                    "names/{child_name}.wav",
+                    "fillers/hohho.wav",
+                ]
+                for i in range(1, 5)
             ],
             "end_call": True,
         },
         "reask": {
             "ack": ["acks/ack_really.wav"],
-            "play": ["phrases/reask.wav"],
+            "play_variants": pv("reask"),
             "listen": "gift",
             "next": {"gift": "confirm", "gift_only": "ask_color", "silence": "give_up"},
         },
         "not_heard": {
-            "play": ["phrases/not_heard_1.wav"],
+            "play_variants": pv("not_heard_1"),
             "listen": "gift",
             "next": {
                 "gift": "confirm",
@@ -185,7 +260,7 @@ manifest = {
             },
         },
         "not_heard_2": {
-            "play": ["phrases/not_heard_2.wav"],
+            "play_variants": pv("not_heard_2"),
             "listen": "gift",
             "next": {
                 "gift": "confirm",
@@ -195,7 +270,7 @@ manifest = {
             },
         },
         "not_understood": {
-            "play": ["phrases/not_understood_1.wav"],
+            "play_variants": pv("not_understood_1"),
             "listen": "gift",
             "next": {
                 "gift": "confirm",
@@ -204,21 +279,23 @@ manifest = {
             },
         },
         "not_understood_2": {
-            "play": ["phrases/not_understood_2.wav"],
+            "play_variants": pv("not_understood_2"),
             "listen": "gift",
             "next": {"gift": "confirm", "gift_only": "ask_color", "silence": "give_up"},
         },
-        "give_up": {"play": ["phrases/give_up.wav"], "end_call": True},
+        "give_up": {"play_variants": pv("give_up"), "end_call": True},
         "game_intro": {
-            "play": ["phrases/game_intro.wav"],
+            "play_variants": pv("game_intro"),
             "listen": "yes_no",
             "next": {"yes": "game_praise", "no": "closing", "unknown": "closing"},
         },
-        "game_praise": {"play": ["phrases/game_praise.wav"], "next": "closing"},
+        "game_praise": {
+            "play_variants": pv("game_praise"),
+            "next": "closing",
+        },
     },
     "fillers": [f"fillers/{k}.wav" for k in FILLERS],
     "acks": {k: f"acks/{k}.wav" for k in ACKS},
-    "wrappers": {k: f"wrappers/{k}.wav" for k in WRAPPERS},
     "names": {k: f"names/{k}.wav" for k in NAME_ATOMS},
     "colors": {ck: {g: f"colors/{g}_{ck}.wav" for g in GENDERS} for ck in COLOR_FORMS},
     "items": {k: f"items/{k}.wav" for k in ITEM_ATOMS},
