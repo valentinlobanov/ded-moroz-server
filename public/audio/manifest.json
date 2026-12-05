@@ -7,6 +7,8 @@
     "fallback": "give_up",
     "lang": "ru-RU",
     "max_depth": 60,
+    "max_gifts": 2,
+    "gift_pause_ms": 1200,
     "listen_timeout_ms": 10000,
     "max_listen_attempts": 2,
     "filler_interval_ms": 3500
@@ -238,7 +240,10 @@
       "listen": "gift",
       "next": {
         "gift": "confirm",
+        "gift_many": "confirm",
         "gift_only": "ask_color",
+        "need_color": "ask_color",
+        "too_many": "too_many",
         "silence": "not_heard",
         "unknown": "not_understood"
       }
@@ -249,21 +254,27 @@
       ],
       "play_variants": [
         [
+          "items/{item}.wav",
           "phrases/ask_color_1.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_2.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_3.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_4.wav"
         ]
       ],
       "listen": "color",
+      "color_index": "missing",
       "next": {
         "color": "confirm",
+        "need_color": "ask_color",
         "silence": "not_heard",
         "unknown": "not_understood"
       }
@@ -287,7 +298,11 @@
       "gift_index": 2,
       "next": {
         "gift": "confirm_2",
-        "gift_only": "ask_color_2",
+        "gift_many": "confirm_2",
+        "gift_only": "ask_color",
+        "need_color": "ask_color",
+        "duplicate": "duplicate",
+        "too_many": "too_many",
         "silence": "final",
         "unknown": "final"
       }
@@ -298,22 +313,27 @@
       ],
       "play_variants": [
         [
+          "items/{item}.wav",
           "phrases/ask_color_1.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_2.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_3.wav"
         ],
         [
+          "items/{item}.wav",
           "phrases/ask_color_4.wav"
         ]
       ],
       "listen": "color",
-      "color_index": 2,
+      "color_index": "missing",
       "next": {
         "color": "confirm_2",
+        "need_color": "ask_color",
         "silence": "final",
         "unknown": "final"
       }
@@ -337,8 +357,14 @@
         ]
       },
       "listen": "yes_no",
+      "ack_many": [
+        "acks/ack_great.wav",
+        "acks/ack_vot_drug.wav",
+        "acks/ack_young.wav"
+      ],
       "next": {
         "yes": "final",
+        "yes_full": "final",
         "no": "ask_gift_2",
         "unknown": "final"
       }
@@ -362,8 +388,14 @@
         ]
       },
       "listen": "yes_no",
+      "ack_many": [
+        "acks/ack_great.wav",
+        "acks/ack_vot_drug.wav",
+        "acks/ack_young.wav"
+      ],
       "next": {
         "yes": "ask_gift_2",
+        "yes_full": "final",
         "no": "reask",
         "unknown": "not_understood"
       }
@@ -371,6 +403,11 @@
     "final": {
       "ack": [
         "fillers/hohho.wav"
+      ],
+      "ack_many": [
+        "acks/ack_great.wav",
+        "acks/ack_write.wav",
+        "acks/ack_good.wav"
       ],
       "combined": "gifts/final_{item}_{color}.wav",
       "constructor": {
@@ -547,6 +584,17 @@
         ]
       ],
       "end_call": true
+    },
+    "too_many": {
+      "caption": "Запишу первые два!",
+      "next": "confirm"
+    },
+    "duplicate": {
+      "caption": "Это ты уже заказал!",
+      "ack": [
+        "acks/ack_really.wav"
+      ],
+      "next": "ask_gift_2"
     },
     "game_intro": {
       "play_variants": [

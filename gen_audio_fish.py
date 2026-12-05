@@ -87,6 +87,18 @@ def wv(key, n=4):
     return [f"wrappers/{key}_{i}.wav" for i in range(1, n + 1)]
 
 
+def gift_ctor(open_key, close_key, close_many):
+    """Одна обёртка на весь список: открытие, подарки через «и», закрытие."""
+    return {
+        "open": wv(open_key),
+        "color": True,
+        "item": True,
+        "join": wv("and", 2),
+        "close": wv(close_key),
+        "close_many": wv(close_many),
+    }
+
+
 manifest = {
     "version": 11,
     "mode": "constructor",
@@ -96,6 +108,8 @@ manifest = {
         "fallback": "give_up",
         "lang": "ru-RU",
         "max_depth": 60,
+        "max_gifts": 2,
+        "gift_pause_ms": 1200,
         "listen_timeout_ms": 10000,
         "max_listen_attempts": 2,
         "filler_interval_ms": 3500,
@@ -195,17 +209,24 @@ manifest = {
             "listen": "gift",
             "next": {
                 "gift": "confirm",
+                "gift_many": "confirm",
                 "gift_only": "ask_color",
+                "need_color": "ask_color",
+                "too_many": "too_many",
                 "silence": "not_heard",
                 "unknown": "not_understood",
             },
         },
         "ask_color": {
             "ack": ["acks/ack_remember.wav"],
-            "play_variants": pv("ask_color"),
+            "play_variants": [
+                ["items/{item}.wav", f"phrases/ask_color_{i}.wav"] for i in range(1, 5)
+            ],
             "listen": "color",
+            "color_index": "missing",
             "next": {
                 "color": "confirm",
+                "need_color": "ask_color",
                 "silence": "not_heard",
                 "unknown": "not_understood",
             },
@@ -216,53 +237,58 @@ manifest = {
             "gift_index": 2,
             "next": {
                 "gift": "confirm_2",
-                "gift_only": "ask_color_2",
+                "gift_many": "confirm_2",
+                "gift_only": "ask_color",
+                "need_color": "ask_color",
+                "duplicate": "duplicate",
+                "too_many": "too_many",
                 "silence": "final",
                 "unknown": "final",
             },
         },
         "ask_color_2": {
             "ack": ["acks/ack_remember.wav"],
-            "play_variants": pv("ask_color"),
+            "play_variants": [
+                ["items/{item}.wav", f"phrases/ask_color_{i}.wav"] for i in range(1, 5)
+            ],
             "listen": "color",
-            "color_index": 2,
+            "color_index": "missing",
             "next": {
                 "color": "confirm_2",
+                "need_color": "ask_color",
                 "silence": "final",
                 "unknown": "final",
             },
         },
         "confirm_2": {
             "combined": "gifts/check_{item}_{color}.wav",
-            "constructor": {
-                "open": wv("check_open"),
-                "color": True,
-                "item": True,
-                "close": wv("check_close"),
-            },
+            "constructor": gift_ctor("check_open", "check_close", "check_close_many"),
             "listen": "yes_no",
-            "next": {"yes": "final", "no": "ask_gift_2", "unknown": "final"},
+            "ack_many": ["acks/ack_great.wav", "acks/ack_vot_drug.wav", "acks/ack_young.wav"],
+            "next": {
+                "yes": "final",
+                "yes_full": "final",
+                "no": "ask_gift_2",
+                "unknown": "final",
+            },
         },
         "confirm": {
             "combined": "gifts/check_{item}_{color}.wav",
-            "constructor": {
-                "open": wv("check_open"),
-                "color": True,
-                "item": True,
-                "close": wv("check_close"),
-            },
+            "constructor": gift_ctor("check_open", "check_close", "check_close_many"),
             "listen": "yes_no",
-            "next": {"yes": "ask_gift_2", "no": "reask", "unknown": "not_understood"},
+            "ack_many": ["acks/ack_great.wav", "acks/ack_vot_drug.wav", "acks/ack_young.wav"],
+            "next": {
+                "yes": "ask_gift_2",
+                "yes_full": "final",
+                "no": "reask",
+                "unknown": "not_understood",
+            },
         },
         "final": {
             "ack": ["fillers/hohho.wav"],
+            "ack_many": ["acks/ack_great.wav", "acks/ack_write.wav", "acks/ack_good.wav"],
             "combined": "gifts/final_{item}_{color}.wav",
-            "constructor": {
-                "open": wv("final_open"),
-                "color": True,
-                "item": True,
-                "close": wv("final_close"),
-            },
+            "constructor": gift_ctor("final_open", "final_close", "final_close_many"),
             "next": "closing",
         },
         "closing": {
@@ -317,6 +343,16 @@ manifest = {
             "next": {"gift": "confirm", "gift_only": "ask_color", "silence": "give_up"},
         },
         "give_up": {"play_variants": pv("give_up"), "end_call": True},
+        "too_many": {
+            "caption": "Запишу первые два!",
+            "play_variants": pv("too_many"),
+            "next": "confirm",
+        },
+        "duplicate": {
+            "caption": "Это ты уже заказал!",
+            "play_variants": pv("duplicate"),
+            "next": "ask_gift_2",
+        },
         "game_intro": {
             "play_variants": pv("game_intro"),
             "listen": "yes_no",
