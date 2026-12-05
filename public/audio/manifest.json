@@ -9,12 +9,10 @@
     "max_depth": 60,
     "max_gifts": 2,
     "gift_pause_ms": 1200,
-    "listen_delay_ms": 300,
     "listen_timeout_ms": 10000,
     "max_listen_attempts": 2,
     "filler_interval_ms": 3500
   },
-  "no_color": ["book", "puzzle", "cubes", "constructor", "mosaic", "drum"],
   "ui": {
     "title": "Звонок Деда Мороза",
     "caller": "Дед Мороз",
@@ -170,8 +168,7 @@
         "yes": "greeting_body_2",
         "no": "announce",
         "silence": "announce",
-        "unknown": "announce",
-        "unsure": "announce"
+        "unknown": "announce"
       }
     },
     "greeting_body_2": {
@@ -352,11 +349,21 @@
         ],
         "color": true,
         "item": true,
+        "join": [
+          "wrappers/and_1.wav",
+          "wrappers/and_2.wav"
+        ],
         "close": [
           "wrappers/check_close_1.wav",
           "wrappers/check_close_2.wav",
           "wrappers/check_close_3.wav",
           "wrappers/check_close_4.wav"
+        ],
+        "close_many": [
+          "wrappers/check_close_many_1.wav",
+          "wrappers/check_close_many_2.wav",
+          "wrappers/check_close_many_3.wav",
+          "wrappers/check_close_many_4.wav"
         ]
       },
       "listen": "yes_no",
@@ -369,8 +376,6 @@
         "yes": "final",
         "yes_full": "final",
         "no": "ask_gift_2",
-        "fix": "confirm_2",
-        "unsure": "final",
         "unknown": "final"
       }
     },
@@ -385,11 +390,21 @@
         ],
         "color": true,
         "item": true,
+        "join": [
+          "wrappers/and_1.wav",
+          "wrappers/and_2.wav"
+        ],
         "close": [
           "wrappers/check_close_1.wav",
           "wrappers/check_close_2.wav",
           "wrappers/check_close_3.wav",
           "wrappers/check_close_4.wav"
+        ],
+        "close_many": [
+          "wrappers/check_close_many_1.wav",
+          "wrappers/check_close_many_2.wav",
+          "wrappers/check_close_many_3.wav",
+          "wrappers/check_close_many_4.wav"
         ]
       },
       "listen": "yes_no",
@@ -402,8 +417,6 @@
         "yes": "ask_gift_2",
         "yes_full": "final",
         "no": "reask",
-        "fix": "confirm",
-        "unsure": "reask",
         "unknown": "not_understood"
       }
     },
@@ -426,11 +439,21 @@
         ],
         "color": true,
         "item": true,
+        "join": [
+          "wrappers/and_1.wav",
+          "wrappers/and_2.wav"
+        ],
         "close": [
           "wrappers/final_close_1.wav",
           "wrappers/final_close_2.wav",
           "wrappers/final_close_3.wav",
           "wrappers/final_close_4.wav"
+        ],
+        "close_many": [
+          "wrappers/final_close_many_1.wav",
+          "wrappers/final_close_many_2.wav",
+          "wrappers/final_close_many_3.wav",
+          "wrappers/final_close_many_4.wav"
         ]
       },
       "next": "closing"
@@ -482,9 +505,7 @@
       "next": {
         "gift": "confirm",
         "gift_only": "ask_color",
-        "nothing": "final",
-        "silence": "give_up",
-        "unknown": "surprise"
+        "silence": "give_up"
       }
     },
     "not_heard": {
@@ -574,19 +595,8 @@
       "next": {
         "gift": "confirm",
         "gift_only": "ask_color",
-        "nothing": "final",
-        "silence": "give_up",
-        "unknown": "surprise"
+        "silence": "give_up"
       }
-    },
-    "surprise": {
-      "caption": "Запишу в блокнотик!",
-      "clear_gifts": true,
-      "play": [
-        "acks/ack_write.wav",
-        "acks/ack_great.wav"
-      ],
-      "next": "closing"
     },
     "give_up": {
       "play_variants": [
@@ -607,12 +617,37 @@
     },
     "too_many": {
       "caption": "Запишу первые два!",
+      "play_variants": [
+        [
+          "phrases/too_many_1.wav"
+        ],
+        [
+          "phrases/too_many_2.wav"
+        ],
+        [
+          "phrases/too_many_3.wav"
+        ],
+        [
+          "phrases/too_many_4.wav"
+        ]
+      ],
       "next": "confirm"
     },
     "duplicate": {
       "caption": "Это ты уже заказал!",
-      "ack": [
-        "acks/ack_really.wav"
+      "play_variants": [
+        [
+          "phrases/duplicate_1.wav"
+        ],
+        [
+          "phrases/duplicate_2.wav"
+        ],
+        [
+          "phrases/duplicate_3.wav"
+        ],
+        [
+          "phrases/duplicate_4.wav"
+        ]
       ],
       "next": "ask_gift_2"
     },
@@ -1011,13 +1046,13 @@
       "савва": [
         "савва_b"
       ],
-      "миша": [
-        "миша_b"
-      ],
       "михаил": [
         "миша_b"
       ],
       "мишенька": [
+        "миша_b"
+      ],
+      "миша": [
         "миша_b"
       ],
       "иван": [
@@ -1033,13 +1068,13 @@
         "лева_b",
         "лев_b"
       ],
+      "арсений": [
+        "сеня_b"
+      ],
       "арсенька": [
         "сеня_b"
       ],
       "сеня": [
-        "сеня_b"
-      ],
-      "арсений": [
         "сеня_b"
       ],
       "гоша": [
@@ -1066,20 +1101,23 @@
       "ян": [
         "ян_b"
       ],
-      "григорий": [
+      "гриша": [
         "гриша_b"
       ],
-      "гриша": [
+      "григорий": [
         "гриша_b"
       ],
       "степан": [
         "степа_b"
       ],
+      "степаныч": [
+        "степа_b"
+      ],
       "степа": [
         "степа_b"
       ],
-      "степаныч": [
-        "степа_b"
+      "коля": [
+        "коля_b"
       ],
       "николай": [
         "коля_b"
@@ -1087,19 +1125,16 @@
       "колян": [
         "коля_b"
       ],
-      "коля": [
-        "коля_b"
-      ],
-      "алеша": [
+      "александр": [
         "леша_b"
       ],
       "алексей": [
         "леша_b"
       ],
-      "александр": [
+      "леша": [
         "леша_b"
       ],
-      "леша": [
+      "алеша": [
         "леша_b"
       ],
       "паша": [
@@ -1108,10 +1143,10 @@
       "павел": [
         "паша_b"
       ],
-      "дмитрий": [
+      "дима": [
         "дима_b"
       ],
-      "дима": [
+      "дмитрий": [
         "дима_b"
       ],
       "димон": [
@@ -1153,10 +1188,10 @@
       "назар": [
         "назар_b"
       ],
-      "юра": [
+      "юрий": [
         "юра_b"
       ],
-      "юрий": [
+      "юра": [
         "юра_b"
       ],
       "глеб": [
@@ -1195,10 +1230,10 @@
       "мия": [
         "мия_g"
       ],
-      "софия": [
+      "соня": [
         "соня_g"
       ],
-      "соня": [
+      "софия": [
         "соня_g"
       ],
       "алиса": [
@@ -1213,13 +1248,13 @@
       "милана": [
         "милана_g"
       ],
-      "анечка": [
+      "анна": [
         "аня_g"
       ],
       "аня": [
         "аня_g"
       ],
-      "анна": [
+      "анечка": [
         "аня_g"
       ],
       "анюта": [
@@ -1228,20 +1263,17 @@
       "аннушка": [
         "аня_g"
       ],
-      "марья": [
-        "маша_g"
-      ],
-      "маша": [
-        "маша_g"
-      ],
       "марийка": [
         "маша_g"
       ],
       "мария": [
         "маша_g"
       ],
-      "екатерина": [
-        "катя_g"
+      "марья": [
+        "маша_g"
+      ],
+      "маша": [
+        "маша_g"
       ],
       "катюша": [
         "катя_g"
@@ -1249,10 +1281,13 @@
       "катя": [
         "катя_g"
       ],
-      "варвара": [
-        "варя_g"
+      "екатерина": [
+        "катя_g"
       ],
       "варя": [
+        "варя_g"
+      ],
+      "варвара": [
         "варя_g"
       ],
       "даша": [
@@ -1282,19 +1317,19 @@
       "василиса": [
         "василиса_g"
       ],
-      "анастасия": [
+      "настасья": [
         "настя_g"
       ],
       "настя": [
         "настя_g"
       ],
-      "настасья": [
+      "анастасия": [
         "настя_g"
       ],
-      "юлия": [
+      "юля": [
         "юля_g"
       ],
-      "юля": [
+      "юлия": [
         "юля_g"
       ],
       "оля": [
@@ -1312,10 +1347,10 @@
       "ася": [
         "ася_g"
       ],
-      "маргарита": [
+      "рита": [
         "рита_g"
       ],
-      "рита": [
+      "маргарита": [
         "рита_g"
       ],
       "валерия": [
@@ -1327,13 +1362,13 @@
       "ника": [
         "ника_g"
       ],
-      "оксана": [
+      "ксюша": [
         "ксюша_g"
       ],
       "ксения": [
         "ксюша_g"
       ],
-      "ксюша": [
+      "оксана": [
         "ксюша_g"
       ],
       "яна": [
@@ -1868,6 +1903,7 @@
       ],
       "no": [
         "нет",
+        "не",
         "неа",
         "не хочу",
         "нет нет",
